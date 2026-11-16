@@ -40,7 +40,7 @@ SLUG="${TARGET#*:}"
 SLUG="${SLUG%.git}"
 cat <<EOF
 
-Pushed. The "Release IPA" workflow runs on the v* tag push.
+Pushed. The "Release IPA" workflow runs on the branch push and on the v* tag push.
 
 Watch it and download the artifact here:
   https://github.com/$SLUG/actions
