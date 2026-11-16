@@ -19,6 +19,10 @@ The repo already contains `.github/workflows/release-ipa.yml`, which builds an
 Publishing a GitHub release tagged `v1.1.0` does the same thing automatically and
 attaches the IPA plus its `.sha256` to the release.
 
+This repository is already committed locally (`git log` shows the change), so
+`git remote add origin <your repo>` followed by `git push -u origin main` is all
+that is needed to get the workflow running.
+
 ## Option B — Local macOS build
 
 Requires Xcode 16 or newer (the project targets iOS 18).
@@ -36,11 +40,19 @@ next to itself. It is the same command sequence the CI workflow uses:
 ## Installing on the iPad
 
 1. Copy the `.ipa` to the machine running your sideloading tool.
-2. Install it with [Sideloadly](https://sideloadly.io) or
-   [AltStore](https://altstore.io), signing in with your own Apple ID.
+2. Install it with [Sideloadly](https://sideloadly.io),
+   [AltStore](https://altstore.io) or iLoader on Linux, signing in with your own
+   Apple ID. The IPA is unsigned on purpose; the sideloading tool does the
+   signing.
 3. On the iPad, open **Settings → General → VPN & Device Management** and trust
    your developer profile if iOS asks.
 4. Free Apple IDs have to re-sign every 7 days; a paid developer account does not.
+
+The bundle identifier is still `com.ocramer.brokenithm-swiftui`, so installing
+this build replaces an existing Brokenithm install (TestFlight or App Store)
+instead of sitting next to it. If you want both, change
+`PRODUCT_BUNDLE_IDENTIFIER` in `brokenithm-swiftui.xcodeproj/project.pbxproj`
+before building.
 
 ## Verifying it still talks to backflow
 
@@ -67,3 +79,18 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
 - Zones are released when the app goes to the background, so nothing sticks.
+
+## Sideloading with iLoader
+
+iLoader only installs an IPA; it does not compile one. So the order is:
+
+1. Produce the unsigned IPA with Option A (GitHub Actions) or Option B (a Mac).
+   Nothing on this Linux box can run `xcodebuild`.
+2. In iLoader, sign in with your Apple ID, pick the IPA, and install it to the
+   connected iPad. iLoader re-signs it with your development certificate and
+   pushes it over USB.
+3. Trust the developer profile on the iPad the first time you open the app.
+
+If iLoader complains that the IPA has no `embedded.mobileprovision`, that is
+expected for an unsigned build; it should still sign it. If it refuses, use the
+same IPA in Sideloadly on any machine, which handles unsigned input directly.
