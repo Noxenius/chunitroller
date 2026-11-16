@@ -57,6 +57,8 @@ jobs:
       - name: Build (Release, signing disabled)
         run: |
           set -euo pipefail
+          mkdir -p build
+          set +e
           xcodebuild \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
@@ -70,7 +72,32 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
-            build | xcbeautify --renderer github-actions
+            build > build/xcodebuild.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            errors="$(grep -nE "(error|fatal error):" build/xcodebuild.log | head -100 || true)"
+            if [ -z "$errors" ]; then
+              errors="$(tail -n 100 build/xcodebuild.log)"
+            fi
+            {
+              echo "### xcodebuild failed (exit $status)"
+              echo '```'
+              echo "$errors"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "$errors"
+            exit "$status"
+          fi
+          xcbeautify --renderer github-actions < build/xcodebuild.log
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
 
       - name: Package IPA
         id: package
