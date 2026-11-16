@@ -36,6 +36,11 @@ jobs:
     runs-on: macos-26
     permissions:
       contents: write   # needed to upload the asset to the release
+    defaults:
+      run:
+        # The Xcode project lives in its own folder; every shell step runs there
+        # so paths inside the scripts stay short.
+        working-directory: chuni-controller
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -110,7 +115,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: xcodebuild-log
-          path: build/xcodebuild.log
+          path: chuni-controller/build/xcodebuild.log
           if-no-files-found: ignore
 
       - name: Package IPA
@@ -130,9 +135,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.ipa }}
+          # Artifact paths are resolved from the workspace root, not the job's
+          # working-directory, so the folder is spelled out here.
           path: |
-            ${{ steps.package.outputs.ipa }}
-            ${{ steps.package.outputs.ipa }}.sha256
+            chuni-controller/${{ steps.package.outputs.ipa }}
+            chuni-controller/${{ steps.package.outputs.ipa }}.sha256
           if-no-files-found: error
 
       - name: Attach IPA to GitHub release
