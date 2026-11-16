@@ -10,6 +10,29 @@ settings — is already set up.
 The repo already contains `.github/workflows/release-ipa.yml`, which builds an
 **unsigned** IPA with code signing disabled and attaches it to a release.
 
+### A1. One command, if you hand over a token
+
+`scripts/publish-and-build-ipa.sh` creates the repo (private), pushes `main`,
+dispatches the workflow, waits for it, and drops the IPA in `dist/`:
+
+```bash
+GH_TOKEN=github_pat_xxx ./scripts/publish-and-build-ipa.sh your-user/brokenithm-swiftui
+```
+
+The token needs these repository permissions:
+
+| Scope | Why |
+| --- | --- |
+| **Contents: read & write** | push the commit |
+| **Workflows: read & write** | the repo ships `.github/workflows/*` |
+| **Actions: read & write** | dispatch the run, download the artifact |
+| **Administration: read & write** | only used if the repo has to be created |
+
+A fine-grained token scoped to a single repository is enough. The script never
+echoes the token and writes nothing except `dist/`.
+
+### A2. By hand
+
 1. Push this folder to a GitHub repository (or fork
    `OWCramer/Brokenithm-SwiftUI` and copy these files over it).
 2. Open **Actions → Release IPA → Run workflow** on `main`.

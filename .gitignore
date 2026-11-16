@@ -69,3 +69,6 @@ fastlane/test_output
 
 # Local build output (unsigned IPA packaging)
 build/
+
+# Downloaded IPA artifacts
+dist/
