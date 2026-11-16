@@ -32,19 +32,16 @@ struct TouchSettingsView: View {
                         Slider(
                             value: $settings.releaseDelayMs,
                             in: 0...InputSettings.maxReleaseDelayMs,
-                            step: 1,
-                            minimumValueLabel: {
-                                Text("0")
-                                    .font(.caption)
-                            },
-                            maximumValueLabel: {
-                                Text("250")
-                                    .font(.caption)
-                            },
-                            label: {
-                                Text("Release Delay")
-                            }
-                        )
+                            step: 1
+                        ) {
+                            Text("Release Delay")
+                        } minimumValueLabel: {
+                            Text("0")
+                                .font(.caption)
+                        } maximumValueLabel: {
+                            Text("250")
+                                .font(.caption)
+                        }
                     }
                 } header: {
                     Text("Release Delay")

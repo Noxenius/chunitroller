@@ -4,13 +4,13 @@ Two GitHub Actions workflows live in this folder:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `workflows/release-ipa.yml` | Publishing a GitHub release (or manual run) | Builds an unsigned Release IPA, uploads it as a workflow artifact and attaches it to the release. The version comes from the tag (`v1.2.3` → `1.2.3`). No secrets required. |
+| `workflows/release-ipa.yml` | Publishing a GitHub release, pushing a `v*` tag, or a manual run | Builds an unsigned Release IPA, uploads it as a workflow artifact and attaches it to the release. The version comes from the tag (`v1.2.3` → `1.2.3`). No secrets required. On failure it prints the compiler errors into the run summary and uploads `build/xcodebuild.log` as the `xcodebuild-log` artifact. |
 | `workflows/testflight.yml` | 1st of each month at 14:00 UTC (or manual run) | Archives a signed build and uploads it to App Store Connect / TestFlight. Skips automatically if there were no commits in the last month (tick *force* on a manual run to override). |
 
 ## Cutting a release
 
-1. Tag the commit with a version, e.g. `v1.1.0`, and push the tag.
-2. Create a GitHub release from that tag. When it is **published**, the workflow builds and attaches `Brokenithm-SwiftUI-1.1.0-unsigned.ipa` plus a `.sha256`.
+1. Tag the commit with a version, e.g. `v1.1.2`, and push the tag. The tag push alone starts the build.
+2. Optionally create a GitHub release from that tag. When it is **published**, the workflow also attaches `Brokenithm-SwiftUI-1.1.2-unsigned.ipa` plus a `.sha256` to the release.
 
 ## How the TestFlight job signs
 

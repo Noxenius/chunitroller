@@ -39,8 +39,9 @@ echoes the token and writes nothing except `dist/`.
 3. When the run finishes, download the `Brokenithm-SwiftUI-<version>-unsigned.ipa`
    artifact from the run summary.
 
-Publishing a GitHub release tagged `v1.1.0` does the same thing automatically and
-attaches the IPA plus its `.sha256` to the release.
+Publishing a GitHub release tagged `v1.1.2` does the same thing automatically and
+attaches the IPA plus its `.sha256` to the release. Pushing a `v*` tag also
+triggers the build.
 
 This repository is already committed locally (`git log` shows the change), so
 `git remote add origin <your repo>` followed by `git push -u origin main` is all
@@ -52,7 +53,7 @@ Requires Xcode 16 or newer (the project targets iOS 18).
 
 ```bash
 ./scripts/build-unsigned-ipa.sh          # uses MARKETING_VERSION from the project
-./scripts/build-unsigned-ipa.sh 1.1.0    # or pass a version explicitly
+./scripts/build-unsigned-ipa.sh 1.1.2    # or pass a version explicitly
 ```
 
 The script writes `Brokenithm-SwiftUI-<version>-unsigned.ipa` and its `.sha256`
@@ -102,6 +103,14 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
 - Zones are released when the app goes to the background, so nothing sticks.
+
+### 1.1.2
+
+The 1.1.1 build failed to compile: the release-delay `Slider` passed closures to
+`minimumValueLabel:`/`maximumValueLabel:`, but that overload takes plain views.
+It now uses the trailing-closure overload. `Tests/run-view-typecheck.sh`
+typechecks every view against SwiftUI shims on Linux so this class of error is
+caught before pushing a tag.
 
 ## Sideloading with iLoader
 

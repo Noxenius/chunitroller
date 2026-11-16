@@ -89,7 +89,11 @@ jobs:
             echo "$errors"
             exit "$status"
           fi
-          xcbeautify --renderer github-actions < build/xcodebuild.log
+          if command -v xcbeautify >/dev/null 2>&1; then
+            xcbeautify --renderer github-actions < build/xcodebuild.log
+          else
+            grep -E "(warning|error):" build/xcodebuild.log || true
+          fi
 
       - name: Upload build log
         if: failure()
