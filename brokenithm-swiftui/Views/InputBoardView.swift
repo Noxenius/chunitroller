@@ -10,7 +10,6 @@ import SwiftUI
 struct InputBoardView: View {
     @Binding var connection: Listener?
     @Binding var airOn: Bool
-    @Binding var airOption: String
 
     @State private var engine = TouchInputEngine()
     @Environment(InputSettings.self) private var settings
@@ -19,17 +18,21 @@ struct InputBoardView: View {
     var body: some View {
         GeometryReader { proxy in
             let rectWidth = proxy.size.width / 16
-            let airHeight = proxy.size.height / (airOption == "Normal" ? 3 : airOption == "Small" ? 4.5 : 2)
+            let airHeight = proxy.size.height * settings.airHeightFraction
             let airBlockHeight = airHeight / 6
             let airTouching = engine.airTouching
             let lanesTouching = engine.lanesTouching
             VStack(spacing: 0) {
                 if airOn {
-                    AirInputView(size: airHeight, airTouching: .constant(airTouching), connection: $connection)
+                    AirInputView(
+                        size: airHeight,
+                        airTouching: .constant(airTouching),
+                        connection: $connection,
+                        showOutlines: settings.showAirOutlines
+                    )
                 }
                 SliderView(lanesTouching: .constant(lanesTouching), connection: $connection, airOn: airOn)
             }
-            .sensoryFeedback(.success, trigger: airOption)
             .gesture(
                 SpatialEventGesture()
                     .onChanged { events in
@@ -87,6 +90,6 @@ struct InputBoardView: View {
 }
 
 #Preview {
-    InputBoardView(connection: .constant(nil), airOn: .constant(true), airOption: .constant("Normal"))
+    InputBoardView(connection: .constant(nil), airOn: .constant(true))
         .environment(InputSettings())
 }

@@ -2,10 +2,10 @@
 //  TouchSettingsView.swift
 //  brokenithm-swiftui
 //
-//  Per-tile activation sensitivity plus a global release delay. The delay is
-//  the important one for multi-touch play: it keeps a zone pressed for a few
-//  extra milliseconds so two fingers resting near a border cannot produce a
-//  stream of press/release packets.
+//  Air strip height, air outlines, the global release delay and tile
+//  sensitivity. The delay is the important one for multi-touch play: it keeps a
+//  zone pressed for a few extra milliseconds so two fingers resting near a
+//  border cannot produce a stream of press/release packets.
 //
 
 import Foundation
@@ -23,6 +23,27 @@ struct TouchSettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
+                            Text("Air Height")
+                            Spacer()
+                            Text(String(format: "%.0f%%", settings.airHeightFraction * 100))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        Slider(
+                            value: $settings.airHeightFraction,
+                            in: InputSettings.minAirHeightFraction...InputSettings.maxAirHeightFraction
+                        )
+                    }
+                    Toggle("Air Tile Outlines", isOn: $settings.showAirOutlines)
+                } header: {
+                    Text("Air Input")
+                } footer: {
+                    Text("How much of the screen the air strip takes, and whether its tiles draw a white border.")
+                }
+
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
                             Text("Release Delay")
                             Spacer()
                             Text(String(format: "%.0f ms", settings.releaseDelayMs))
@@ -33,16 +54,9 @@ struct TouchSettingsView: View {
                             value: $settings.releaseDelayMs,
                             in: 0...InputSettings.maxReleaseDelayMs,
                             step: 1
-                        ) {
-                            Text("Release Delay")
-                        } minimumValueLabel: {
-                            Text("0")
-                                .font(.caption)
-                        } maximumValueLabel: {
-                            Text("250")
-                                .font(.caption)
-                        }
+                        )
                     }
+                    .listRowSeparator(.hidden)
                 } header: {
                     Text("Release Delay")
                 } footer: {
@@ -50,32 +64,52 @@ struct TouchSettingsView: View {
                 }
 
                 Section {
-                    ForEach(0..<InputSettings.laneCount, id: \.self) { lane in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text("Tile \(lane + 1)")
-                                Spacer()
-                                Text(String(format: "%.0f%%", settings.laneSensitivity[lane] * 100))
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                            Slider(
-                                value: Binding(
-                                    get: { settings.laneSensitivity[lane] },
-                                    set: { newValue in
-                                        var values = settings.laneSensitivity
-                                        values[lane] = newValue
-                                        settings.laneSensitivity = values
-                                    }
-                                ),
-                                in: 0...1
-                            )
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("All Tiles")
+                            Spacer()
+                            Text(String(format: "%.0f%%", settings.globalSensitivity * 100))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
                         }
+                        Slider(
+                            value: Binding(
+                                get: { settings.globalSensitivity },
+                                set: { settings.globalSensitivity = $0 }
+                            ),
+                            in: 0...1
+                        )
                     }
+                    Toggle("Set Tiles Individually", isOn: $settings.showPerTileSensitivity)
                 } header: {
                     Text("Tile Sensitivity")
                 } footer: {
                     Text("100% keeps the original behaviour, where the edge of a tile also presses its neighbour. Lower values shrink that edge band so only a deliberate touch activates the tile.")
+                }
+
+                if settings.showPerTileSensitivity {
+                    Section {
+                        ForEach(0..<InputSettings.laneCount, id: \.self) { lane in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text("Tile \(lane + 1)")
+                                    Spacer()
+                                    Text(String(format: "%.0f%%", settings.laneSensitivity[lane] * 100))
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                }
+                                Slider(
+                                    value: Binding(
+                                        get: { settings.laneSensitivity[lane] },
+                                        set: { settings.setSensitivity($0, for: lane) }
+                                    ),
+                                    in: 0...1
+                                )
+                            }
+                        }
+                    } header: {
+                        Text("Individual Tiles")
+                    }
                 }
 
                 Section {

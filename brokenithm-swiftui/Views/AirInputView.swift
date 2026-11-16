@@ -11,6 +11,7 @@ struct AirInputView: View {
     var size: CGFloat
     @Binding var airTouching: [UInt8]
     @Binding var connection: Listener?
+    var showOutlines: Bool = true
     let airLanes = [4, 5, 2, 3, 0, 1]
 
     var body: some View {
@@ -19,7 +20,7 @@ struct AirInputView: View {
                 ForEach(0 ..< 6) { i in
                     Rectangle()
                         .fill(airTouching[airLanes[i]] == 128 ? Color.gray.opacity(0.5) : .black)
-                        .border(Color.white, width: 1)
+                        .border(Color.white, width: showOutlines ? 1 : 0)
                 }
             }
         }

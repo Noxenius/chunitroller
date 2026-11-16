@@ -93,16 +93,27 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 ## What changed in this build
 
 - New **Touch Settings** sheet in the top-right menu.
+- **Air Height** slider (15–50 % of the board, default 33 %) replaces the old
+  Small/Normal/Large picker, plus an **Air Tile Outlines** toggle for the white
+  border on the air zones.
 - **Release Delay** (0–250 ms, 1 ms steps, default 40 ms) keeps a tile or air
   zone pressed briefly after the finger leaves it, so two fingers resting near a
   border cannot emit a burst of press/release packets.
-- **Per-tile sensitivity** for all 16 tiles (0–100 %, default 100 %). Lower
-  values shrink the band that can start a press, which removes accidental
-  neighbour hits; a finger that already owns a tile keeps it, so slides still
-  cross borders cleanly.
+- **Global tile sensitivity** slider (0–100 %, default 100 %) that sets every
+  tile at once, with a **Set Tiles Individually** toggle that reveals one slider
+  per tile for overriding individual tiles. Lower values shrink the band that can
+  start a press, which removes accidental neighbour hits; a finger that already
+  owns a tile keeps it, so slides still cross borders cleanly.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
 - Zones are released when the app goes to the background, so nothing sticks.
+- The About sheet is no longer in the menu.
+
+### 1.2
+
+Air height moved into Touch Settings as a slider, added the global sensitivity
+slider with a per-tile disclosure toggle, added the air outline toggle, and
+removed the stray row separator under the release delay slider.
 
 ### 1.1.2
 

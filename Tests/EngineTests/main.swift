@@ -163,5 +163,54 @@ do {
     check(reloaded.laneSensitivity[0] == 1, "other tiles keep their value")
 }
 
+// 9. The global slider writes every tile at once.
+do {
+    let settings = InputSettings(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+    check(settings.globalSensitivity == 1, "global sensitivity defaults to 100%")
+    settings.globalSensitivity = 0.4
+    check(settings.laneSensitivity.allSatisfy { abs($0 - 0.4) < 0.0001 }, "global slider sets every tile")
+    check(abs(settings.globalSensitivity - 0.4) < 0.0001, "global slider reads back the shared value")
+
+    settings.setSensitivity(0.9, for: 5)
+    check(abs(settings.laneSensitivity[5] - 0.9) < 0.0001, "one tile can be overridden")
+    let expectedMean = (Double(InputSettings.laneCount - 1) * 0.4 + 0.9) / Double(InputSettings.laneCount)
+    check(abs(settings.globalSensitivity - expectedMean) < 0.0001, "global value averages the tiles")
+
+    settings.globalSensitivity = 2
+    check(settings.laneSensitivity.allSatisfy { $0 == 1 }, "global slider clamps above 100%")
+    settings.globalSensitivity = -1
+    check(settings.laneSensitivity.allSatisfy { $0 == 0 }, "global slider clamps below 0%")
+}
+
+// 10. Air height, outlines and the per tile toggle persist.
+do {
+    let suite = "test-\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    let settings = InputSettings(defaults: defaults)
+    check(abs(settings.airHeightFraction - InputSettings.defaultAirHeightFraction) < 0.0001, "default air height")
+    check(settings.showAirOutlines, "air outlines default on")
+    check(!settings.showPerTileSensitivity, "per tile sliders default off")
+
+    settings.airHeightFraction = 0.42
+    settings.showAirOutlines = false
+    settings.showPerTileSensitivity = true
+    settings.save()
+
+    let reloaded = InputSettings(defaults: defaults)
+    check(abs(reloaded.airHeightFraction - 0.42) < 0.0001, "air height persists")
+    check(!reloaded.showAirOutlines, "air outline toggle persists")
+    check(reloaded.showPerTileSensitivity, "per tile toggle persists")
+
+    reloaded.airHeightFraction = 5
+    check(reloaded.airHeightFraction == InputSettings.maxAirHeightFraction, "air height clamps high")
+    reloaded.airHeightFraction = 0
+    check(reloaded.airHeightFraction == InputSettings.minAirHeightFraction, "air height clamps low")
+
+    reloaded.reset()
+    check(reloaded.showAirOutlines, "reset restores outlines")
+    check(!reloaded.showPerTileSensitivity, "reset collapses the per tile sliders")
+    check(reloaded.globalSensitivity == 1, "reset restores full sensitivity")
+}
+
 print(failures == 0 ? "ALL CHECKS PASSED" : "\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)

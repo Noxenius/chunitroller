@@ -193,6 +193,14 @@ extension Section where Header == EmptyView, Footer == EmptyView {
     public init(@ViewBuilder content: () -> Content) {}
 }
 
+extension Section where Footer == EmptyView {
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header) {}
+}
+
+extension Section where Header == EmptyView {
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {}
+}
+
 public struct VStack<Content: View>: View {
     public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> Content) {}
     public var body: Never { fatalError() }
@@ -360,11 +368,13 @@ extension View {
     public func gesture<G: Gesture>(_ g: G) -> some View { self }
     public func sensoryFeedback<T: Equatable>(_ feedback: SensoryFeedback, trigger: T) -> some View { self }
     public func pickerStyle<S: PickerStyle>(_ s: S) -> some View { self }
+    public func listRowSeparator(_ visibility: Visibility) -> some View { self }
 }
 
 public struct Visibility: Equatable {
     public static let visible = Visibility()
     public static let automatic = Visibility()
+    public static let hidden = Visibility()
 }
 
 public struct SafeAreaRegions: Equatable {
@@ -422,6 +432,10 @@ public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View
 public struct Toggle<Label: View>: View {
     public init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label) {}
     public var body: Never { fatalError() }
+}
+
+extension Toggle where Label == Text {
+    public init(_ titleKey: LocalizedStringKey, isOn: Binding<Bool>) {}
 }
 
 public struct Menu<Label: View, Content: View>: View {

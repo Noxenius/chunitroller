@@ -10,13 +10,9 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.scenePhase) var scenePhase
     @State var connection: Listener? = nil
-    @State var drawerOpen: Bool = false
-    @State var sheetShowing: Bool = false
     @State var touchSettingsShowing: Bool = false
     @State var inputSettings = InputSettings()
     @AppStorage("airOn") var airOn: Bool = false
-    @AppStorage("airHeightOption") var airHeightOption: String = "Normal"
-    let airOptions: [String] = ["Small", "Normal", "Large"]
     
     var body: some View {
         ZStack {
@@ -36,12 +32,6 @@ struct ContentView: View {
                         Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
                             Text("Air Input")
                         }
-                        Picker("Air Height", selection: $airHeightOption.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
-                            ForEach(airOptions, id: \.self) {
-                                Text($0)
-                            }
-                        }
-                        .pickerStyle(.menu)
                         Button("Touch Settings", systemImage: "hand.tap") {
                             touchSettingsShowing.toggle()
                         }
@@ -53,9 +43,6 @@ struct ContentView: View {
                         }
                         Button("Insert Coin", systemImage: "dollarsign.circle") {
                             connection?.insertCoin()
-                        }
-                        Button("About", systemImage: "info.circle") {
-                            sheetShowing.toggle()
                         }
                     } label: {
                         Image(systemName: "chevron.down.circle")
@@ -70,7 +57,7 @@ struct ContentView: View {
                     .foregroundStyle(.ultraThinMaterial)
                     .frame(height: 3)
                     .ignoresSafeArea()
-                InputBoardView(connection: $connection, airOn: $airOn, airOption: $airHeightOption)
+                InputBoardView(connection: $connection, airOn: $airOn)
             }
         }
         .ignoresSafeArea(edges: [.bottom])
@@ -89,13 +76,21 @@ struct ContentView: View {
         .onChange(of: inputSettings.laneSensitivity) {
             inputSettings.save()
         }
+        .onChange(of: inputSettings.airHeightFraction) {
+            inputSettings.save()
+        }
+        .onChange(of: inputSettings.showAirOutlines) {
+            inputSettings.save()
+        }
+        .onChange(of: inputSettings.showPerTileSensitivity) {
+            inputSettings.save()
+        }
         .onAppear {
             connection = try? Listener()
             if connection != nil {
                 connection?.start()
             }
         }
-        .sheet(isPresented: $sheetShowing, content: { AboutView(isPresented: $sheetShowing).presentationDragIndicator(.visible) })
         .sheet(isPresented: $touchSettingsShowing, content: {
             TouchSettingsView()
                 .environment(inputSettings)
