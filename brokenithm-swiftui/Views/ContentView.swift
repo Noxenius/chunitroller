@@ -20,39 +20,38 @@ struct ContentView: View {
                 .foregroundStyle(.black)
                 .ignoresSafeArea()
             VStack(spacing: 0) {
-                HStack {
-                    if connection != nil {
-                        Text(connection!.status)
-                            .padding(.horizontal)
+                ZStack {
+                    if connection?.status != "Connected" {
+                        Text(connection?.status ?? "Not Connected")
                             .foregroundStyle(.white)
                     }
-                    Spacer()
-                    
-                    Menu {
-                        Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
-                            Text("Air Input")
+                    HStack {
+                        Spacer()
+                        Menu {
+                            Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
+                                Text("Air Input")
+                            }
+                            Button("Touch Settings", systemImage: "hand.tap") {
+                                touchSettingsShowing.toggle()
+                            }
+                            Button("Restart Connection", systemImage: "arrow.clockwise") {
+                                try? connection?.restart()
+                            }
+                            Button("Tap Card", systemImage: "person.text.rectangle") {
+                                connection?.tapCard()
+                            }
+                            Button("Insert Coin", systemImage: "dollarsign.circle") {
+                                connection?.insertCoin()
+                            }
+                        } label: {
+                            Image(systemName: "chevron.down.circle")
+                                .font(.title2)
+                                .padding(.horizontal)
+                                .padding(.vertical, 5)
+                                .foregroundStyle(.white)
                         }
-                        Button("Touch Settings", systemImage: "hand.tap") {
-                            touchSettingsShowing.toggle()
-                        }
-                        Button("Restart Connection", systemImage: "arrow.clockwise") {
-                            try? connection?.restart()
-                        }
-                        Button("Tap Card", systemImage: "person.text.rectangle") {
-                            connection?.tapCard()
-                        }
-                        Button("Insert Coin", systemImage: "dollarsign.circle") {
-                            connection?.insertCoin()
-                        }
-                    } label: {
-                        Image(systemName: "chevron.down.circle")
-                            .font(.title2)
-                            .padding(.horizontal)
-                            .padding(.vertical, 5)
-                            .foregroundStyle(.white)
                     }
                 }
-                .background(Gradient(colors: [connection?.status == "Connected" ? .green.mix(with: .white, by: 0.2).opacity(0.7) : .red.opacity(0.7), .black.opacity(0.05)]))
                 Rectangle()
                     .foregroundStyle(.ultraThinMaterial)
                     .frame(height: 3)
@@ -80,6 +79,9 @@ struct ContentView: View {
             inputSettings.save()
         }
         .onChange(of: inputSettings.showAirOutlines) {
+            inputSettings.save()
+        }
+        .onChange(of: inputSettings.simpleAir) {
             inputSettings.save()
         }
         .onChange(of: inputSettings.showPerTileSensitivity) {

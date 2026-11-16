@@ -23,6 +23,8 @@ struct TouchBoardLayout: Equatable {
     var airHeight: CGFloat = 0
     var airBlockHeight: CGFloat = 1
     var airEnabled: Bool = false
+    /// Collapse the six air rows into a single full-height tile.
+    var simpleAir: Bool = false
 }
 
 @Observable
@@ -100,9 +102,17 @@ final class TouchInputEngine {
             let point = event.location
             if layout.airEnabled, point.y >= 0, point.y < layout.airHeight {
                 eventLane[event.id] = nil
-                let block = max(layout.airBlockHeight, 1)
-                let row = min(max(Int(point.y / block), 0), Self.airZoneCount - 1)
-                desiredAir.insert(Self.airZoneOrder[row])
+                if layout.simpleAir {
+                    // One tile: any air contact presses every air zone, which is
+                    // what a single full-width button means to the PC.
+                    for zone in 0..<Self.airZoneCount {
+                        desiredAir.insert(zone)
+                    }
+                } else {
+                    let block = max(layout.airBlockHeight, 1)
+                    let row = min(max(Int(point.y / block), 0), Self.airZoneCount - 1)
+                    desiredAir.insert(Self.airZoneOrder[row])
+                }
             } else if point.y < 0 {
                 eventLane[event.id] = nil
             } else if let hit = laneHit(x: point.x, previous: eventLane[event.id]) {

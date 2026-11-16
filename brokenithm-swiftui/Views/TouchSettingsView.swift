@@ -35,10 +35,11 @@ struct TouchSettingsView: View {
                         )
                     }
                     Toggle("Air Tile Outlines", isOn: $settings.showAirOutlines)
+                    Toggle("Simple Air Input", isOn: $settings.simpleAir)
                 } header: {
                     Text("Air Input")
                 } footer: {
-                    Text("How much of the screen the air strip takes, and whether its tiles draw a white border.")
+                    Text("How much of the screen the air strip takes, whether its tiles draw a white border, and whether it is split into six rows or one full-height tile.")
                 }
 
                 Section {

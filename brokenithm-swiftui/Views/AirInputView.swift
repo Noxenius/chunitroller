@@ -12,19 +12,29 @@ struct AirInputView: View {
     @Binding var airTouching: [UInt8]
     @Binding var connection: Listener?
     var showOutlines: Bool = true
+    /// One full-height tile instead of the six protocol rows.
+    var simple: Bool = false
     let airLanes = [4, 5, 2, 3, 0, 1]
 
     var body: some View {
         GeometryReader { _ in
-            VStack(spacing: 0) {
-                ForEach(0 ..< 6) { i in
-                    Rectangle()
-                        .fill(airTouching[airLanes[i]] == 128 ? Color.gray.opacity(0.5) : .black)
-                        .border(Color.white, width: showOutlines ? 1 : 0)
+            if simple {
+                tile(touching: airTouching.contains(128))
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(0 ..< 6) { i in
+                        tile(touching: airTouching[airLanes[i]] == 128)
+                    }
                 }
             }
         }
         .frame(maxHeight: size)
+    }
+
+    private func tile(touching: Bool) -> some View {
+        Rectangle()
+            .fill(touching ? Color.gray.opacity(0.5) : .black)
+            .border(Color.white, width: showOutlines ? 1 : 0)
     }
 }
 

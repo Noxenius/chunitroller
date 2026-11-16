@@ -28,7 +28,8 @@ struct InputBoardView: View {
                         size: airHeight,
                         airTouching: .constant(airTouching),
                         connection: $connection,
-                        showOutlines: settings.showAirOutlines
+                        showOutlines: settings.showAirOutlines,
+                        simple: settings.simpleAir
                     )
                 }
                 SliderView(lanesTouching: .constant(lanesTouching), connection: $connection, airOn: airOn)
@@ -66,6 +67,9 @@ struct InputBoardView: View {
             .onChange(of: settings.laneSensitivity) {
                 configure(rectWidth: rectWidth, airHeight: airHeight, airBlockHeight: airBlockHeight)
             }
+            .onChange(of: settings.simpleAir) {
+                configure(rectWidth: rectWidth, airHeight: airHeight, airBlockHeight: airBlockHeight)
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Dropping to the background cancels touches without an .ended
                 // event, so clear everything to avoid stuck zones.
@@ -82,7 +86,8 @@ struct InputBoardView: View {
                 laneWidth: rectWidth,
                 airHeight: airHeight,
                 airBlockHeight: airBlockHeight,
-                airEnabled: airOn
+                airEnabled: airOn,
+                simpleAir: settings.simpleAir
             ),
             settings: settings
         )

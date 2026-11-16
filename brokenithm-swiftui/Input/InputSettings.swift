@@ -27,6 +27,7 @@ final class InputSettings {
         static let laneSensitivity = "touchLaneSensitivity"
         static let airHeightFraction = "touchAirHeightFraction"
         static let airOutlines = "touchAirOutlines"
+        static let simpleAir = "touchSimpleAir"
         static let showPerTileSensitivity = "touchShowPerTileSensitivity"
     }
 
@@ -71,6 +72,9 @@ final class InputSettings {
     /// Whether the air zones draw their white outline.
     var showAirOutlines: Bool
 
+    /// Collapse the six air rows into one full-height tile.
+    var simpleAir: Bool
+
     /// Whether Touch Settings lists one slider per tile.
     var showPerTileSensitivity: Bool
 
@@ -97,6 +101,7 @@ final class InputSettings {
         )
 
         self.showAirOutlines = (defaults.object(forKey: Keys.airOutlines) as? NSNumber)?.boolValue ?? true
+        self.simpleAir = (defaults.object(forKey: Keys.simpleAir) as? NSNumber)?.boolValue ?? false
         self.showPerTileSensitivity =
             (defaults.object(forKey: Keys.showPerTileSensitivity) as? NSNumber)?.boolValue ?? false
     }
@@ -124,6 +129,7 @@ final class InputSettings {
         setAllSensitivities(1)
         airHeightFraction = Self.defaultAirHeightFraction
         showAirOutlines = true
+        simpleAir = false
         showPerTileSensitivity = false
         save()
     }
@@ -133,6 +139,7 @@ final class InputSettings {
         defaults.set(laneSensitivity, forKey: Keys.laneSensitivity)
         defaults.set(airHeightFraction, forKey: Keys.airHeightFraction)
         defaults.set(showAirOutlines, forKey: Keys.airOutlines)
+        defaults.set(simpleAir, forKey: Keys.simpleAir)
         defaults.set(showPerTileSensitivity, forKey: Keys.showPerTileSensitivity)
     }
 }

@@ -193,12 +193,14 @@ do {
 
     settings.airHeightFraction = 0.42
     settings.showAirOutlines = false
+    settings.simpleAir = true
     settings.showPerTileSensitivity = true
     settings.save()
 
     let reloaded = InputSettings(defaults: defaults)
     check(abs(reloaded.airHeightFraction - 0.42) < 0.0001, "air height persists")
     check(!reloaded.showAirOutlines, "air outline toggle persists")
+    check(reloaded.simpleAir, "simple air toggle persists")
     check(reloaded.showPerTileSensitivity, "per tile toggle persists")
 
     reloaded.airHeightFraction = 5
@@ -208,8 +210,50 @@ do {
 
     reloaded.reset()
     check(reloaded.showAirOutlines, "reset restores outlines")
+    check(!reloaded.simpleAir, "reset restores the six row air strip")
     check(!reloaded.showPerTileSensitivity, "reset collapses the per tile sliders")
     check(reloaded.globalSensitivity == 1, "reset restores full sensitivity")
+}
+
+// 11. Simple air collapses the six rows into one tile that presses every zone.
+do {
+    let settings = InputSettings(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+    settings.releaseDelayMs = 0
+    settings.simpleAir = true
+    let engine = TouchInputEngine()
+    engine.configure(
+        layout: TouchBoardLayout(
+            laneWidth: 10,
+            airHeight: 30,
+            airBlockHeight: 5,
+            airEnabled: true,
+            simpleAir: true
+        ),
+        settings: settings
+    )
+    var last: (lanes: [UInt8], air: [UInt8])?
+    engine.onSend = { last = ($0, $1) }
+
+    // Anywhere in the air strip, not just the top row.
+    engine.handle(events: SpatialEventCollection([event(1, 5, 25)]))
+    check(last?.air.allSatisfy { $0 == 128 } == true, "simple air presses every air zone")
+    check(last?.lanes.allSatisfy { $0 == 0 } == true, "simple air does not touch the slider")
+
+    engine.handleEnded()
+    check(last?.air.allSatisfy { $0 == 0 } == true, "simple air releases")
+
+    // The slider below the strip still works.
+    engine.handle(events: SpatialEventCollection([event(1, 5, 100)]))
+    check(last?.lanes.contains(128) == true, "slider still works with simple air")
+    engine.handleEnded()
+
+    // And the six row layout is unaffected when the flag is off.
+    let six = makeEngine(delayMs: 0)
+    var sixLast: (lanes: [UInt8], air: [UInt8])?
+    six.onSend = { sixLast = ($0, $1) }
+    six.handle(events: SpatialEventCollection([event(1, 5, 25)]))
+    let pressed = (sixLast?.air ?? []).filter { $0 == 128 }.count
+    check(pressed == 1, "six row air still presses one zone (got \(pressed))")
 }
 
 print(failures == 0 ? "ALL CHECKS PASSED" : "\(failures) CHECK(S) FAILED")

@@ -6,7 +6,7 @@
 # Usage:
 #   ./scripts/build-unsigned-ipa.sh [version]
 #
-# The IPA lands next to the script as Brokenithm-SwiftUI-<version>-unsigned.ipa
+# The IPA lands next to the script as Chuni-Control-<version>-unsigned.ipa
 #
 set -euo pipefail
 
@@ -25,7 +25,7 @@ VERSION="${1:-$(sed -nE 's/^[[:space:]]*MARKETING_VERSION = ([^;]+);/\1/p' "$PRO
 BUILD_NUMBER="$(date -u +%Y%m%d%H%M)"
 DERIVED="build/DerivedData"
 APP="$DERIVED/Build/Products/Release-iphoneos/$SCHEME.app"
-IPA="Brokenithm-SwiftUI-$VERSION-unsigned.ipa"
+IPA="Chuni-Control-$VERSION-unsigned.ipa"
 
 echo "Building $SCHEME $VERSION ($BUILD_NUMBER)"
 

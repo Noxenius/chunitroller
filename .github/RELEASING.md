@@ -10,7 +10,7 @@ Two GitHub Actions workflows live in this folder:
 ## Cutting a release
 
 1. Tag the commit with a version, e.g. `v1.1.2`, and push the tag. The tag push alone starts the build.
-2. Optionally create a GitHub release from that tag. When it is **published**, the workflow also attaches `Brokenithm-SwiftUI-1.1.2-unsigned.ipa` plus a `.sha256` to the release.
+2. Optionally create a GitHub release from that tag. When it is **published**, the workflow also attaches `Chuni-Control-1.1.2-unsigned.ipa` plus a `.sha256` to the release.
 
 ### Triggering a build by hand
 

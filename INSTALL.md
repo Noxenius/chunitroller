@@ -36,7 +36,7 @@ echoes the token and writes nothing except `dist/`.
 1. Push this folder to a GitHub repository (or fork
    `OWCramer/Brokenithm-SwiftUI` and copy these files over it).
 2. Open **Actions → Release IPA → Run workflow** on `main`.
-3. When the run finishes, download the `Brokenithm-SwiftUI-<version>-unsigned.ipa`
+3. When the run finishes, download the `Chuni-Control-<version>-unsigned.ipa`
    artifact from the run summary.
 
 Publishing a GitHub release tagged `v1.1.2` does the same thing automatically and
@@ -56,7 +56,7 @@ Requires Xcode 16 or newer (the project targets iOS 18).
 ./scripts/build-unsigned-ipa.sh 1.1.2    # or pass a version explicitly
 ```
 
-The script writes `Brokenithm-SwiftUI-<version>-unsigned.ipa` and its `.sha256`
+The script writes `Chuni-Control-<version>-unsigned.ipa` and its `.sha256`
 next to itself. It is the same command sequence the CI workflow uses:
 `xcodebuild` with `CODE_SIGNING_ALLOWED=NO`, then zip the `.app` into
 `Payload/`.
@@ -95,7 +95,8 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - New **Touch Settings** sheet in the top-right menu.
 - **Air Height** slider (15–50 % of the board, default 33 %) replaces the old
   Small/Normal/Large picker, plus an **Air Tile Outlines** toggle for the white
-  border on the air zones.
+  border and a **Simple Air Input** toggle that collapses the six rows into one
+  full-height tile.
 - **Release Delay** (0–250 ms, 1 ms steps, default 40 ms) keeps a tile or air
   zone pressed briefly after the finger leaves it, so two fingers resting near a
   border cannot emit a burst of press/release packets.
@@ -107,7 +108,16 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
 - Zones are released when the app goes to the background, so nothing sticks.
-- The About sheet is no longer in the menu.
+- The connection banner is gone; the status text only appears in the top centre
+  while the PC is not connected.
+- The app is now called **Chuni Control**, and the About sheet is no longer in
+  the menu.
+
+### 1.3
+
+Simple Air Input toggle, connection glow removed in favour of a top-centre
+"Not Connected" label, and the app renamed to Chuni Control (IPA is now
+`Chuni-Control-<version>-unsigned.ipa`).
 
 ### 1.2
 
