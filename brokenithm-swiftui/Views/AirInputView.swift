@@ -33,8 +33,14 @@ struct AirInputView: View {
 
     private func tile(touching: Bool) -> some View {
         Rectangle()
-            .fill(touching ? Color.gray.opacity(0.5) : .black)
+            .fill(touching && isConnected ? Color.gray.opacity(0.5) : .black)
             .border(Color.white, width: showOutlines ? 1 : 0)
+    }
+
+    /// The ground slider stays dark without a live PC connection; the air tiles
+    /// follow the same rule so a tap never lights up with nowhere to send it.
+    private var isConnected: Bool {
+        connection?.status == "Connected"
     }
 }
 

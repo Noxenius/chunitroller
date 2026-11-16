@@ -114,8 +114,15 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - The menu icon is now three dots instead of a chevron, the grey divider under
   the header is gone, and hiding the air outlines draws a single white line
   between the air strip and the slider.
+- The air tiles stay dark when tapped while the PC is disconnected, matching the
+  ground slider, instead of flashing grey with no connection behind them.
 - The app is now called **Chuni Control**, and the About sheet is no longer in
   the menu.
+
+### 1.5
+
+Air tiles no longer light up on touch while disconnected, matching the ground
+slider.
 
 ### 1.4
 
