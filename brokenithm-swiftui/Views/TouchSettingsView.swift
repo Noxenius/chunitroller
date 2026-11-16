@@ -13,6 +13,7 @@ import SwiftUI
 
 /// Settings sheet for touch behaviour, presented from the top-right menu.
 struct TouchSettingsView: View {
+    @Binding var airOn: Bool
     @Environment(InputSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
 
@@ -21,6 +22,9 @@ struct TouchSettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
+                        Text("Air Input")
+                    }
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Air Height")
@@ -39,7 +43,7 @@ struct TouchSettingsView: View {
                 } header: {
                     Text("Air Input")
                 } footer: {
-                    Text("How much of the screen the air strip takes, whether its tiles draw a white border, and whether it is split into six rows or one full-height tile.")
+                    Text("Whether the air strip is shown at all, how much of the screen it takes, whether its tiles draw a white border, and whether it is split into six rows or one full-height tile.")
                 }
 
                 Section {
@@ -65,31 +69,26 @@ struct TouchSettingsView: View {
                 }
 
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("All Tiles")
-                            Spacer()
-                            Text(String(format: "%.0f%%", settings.globalSensitivity * 100))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
+                    if !settings.showPerTileSensitivity {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("All Tiles")
+                                Spacer()
+                                Text(String(format: "%.0f%%", settings.globalSensitivity * 100))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
+                            Slider(
+                                value: Binding(
+                                    get: { settings.globalSensitivity },
+                                    set: { settings.globalSensitivity = $0 }
+                                ),
+                                in: 0...1
+                            )
                         }
-                        Slider(
-                            value: Binding(
-                                get: { settings.globalSensitivity },
-                                set: { settings.globalSensitivity = $0 }
-                            ),
-                            in: 0...1
-                        )
                     }
                     Toggle("Set Tiles Individually", isOn: $settings.showPerTileSensitivity)
-                } header: {
-                    Text("Tile Sensitivity")
-                } footer: {
-                    Text("100% keeps the original behaviour, where the edge of a tile also presses its neighbour. Lower values shrink that edge band so only a deliberate touch activates the tile.")
-                }
-
-                if settings.showPerTileSensitivity {
-                    Section {
+                    if settings.showPerTileSensitivity {
                         ForEach(0..<InputSettings.laneCount, id: \.self) { lane in
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
@@ -108,9 +107,11 @@ struct TouchSettingsView: View {
                                 )
                             }
                         }
-                    } header: {
-                        Text("Individual Tiles")
                     }
+                } header: {
+                    Text("Tile Sensitivity")
+                } footer: {
+                    Text("100% keeps the original behaviour, where the edge of a tile also presses its neighbour. Lower values shrink that edge band so only a deliberate touch activates the tile.")
                 }
 
                 Section {
@@ -133,6 +134,6 @@ struct TouchSettingsView: View {
 }
 
 #Preview {
-    TouchSettingsView()
+    TouchSettingsView(airOn: .constant(true))
         .environment(InputSettings())
 }

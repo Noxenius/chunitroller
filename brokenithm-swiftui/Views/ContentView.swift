@@ -28,9 +28,6 @@ struct ContentView: View {
                     HStack {
                         Spacer()
                         Menu {
-                            Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
-                                Text("Air Input")
-                            }
                             Button("Touch Settings", systemImage: "hand.tap") {
                                 touchSettingsShowing.toggle()
                             }
@@ -44,7 +41,7 @@ struct ContentView: View {
                                 connection?.insertCoin()
                             }
                         } label: {
-                            Image(systemName: "chevron.down.circle")
+                            Image(systemName: "ellipsis.circle")
                                 .font(.title2)
                                 .padding(.horizontal)
                                 .padding(.vertical, 5)
@@ -52,10 +49,6 @@ struct ContentView: View {
                         }
                     }
                 }
-                Rectangle()
-                    .foregroundStyle(.ultraThinMaterial)
-                    .frame(height: 3)
-                    .ignoresSafeArea()
                 InputBoardView(connection: $connection, airOn: $airOn)
             }
         }
@@ -94,7 +87,7 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $touchSettingsShowing, content: {
-            TouchSettingsView()
+            TouchSettingsView(airOn: $airOn)
                 .environment(inputSettings)
                 .presentationDragIndicator(.visible)
         })

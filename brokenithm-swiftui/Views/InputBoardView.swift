@@ -31,6 +31,13 @@ struct InputBoardView: View {
                         showOutlines: settings.showAirOutlines,
                         simple: settings.simpleAir
                     )
+                    if !settings.showAirOutlines {
+                        // Without the tile borders the strip and the slider blur
+                        // together, so draw one line between them.
+                        Rectangle()
+                            .fill(Color.white)
+                            .frame(height: 1)
+                    }
                 }
                 SliderView(lanesTouching: .constant(lanesTouching), connection: $connection, airOn: airOn)
             }

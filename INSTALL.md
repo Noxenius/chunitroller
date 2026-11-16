@@ -93,25 +93,35 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 ## What changed in this build
 
 - New **Touch Settings** sheet in the top-right menu.
-- **Air Height** slider (15–50 % of the board, default 33 %) replaces the old
-  Small/Normal/Large picker, plus an **Air Tile Outlines** toggle for the white
-  border and a **Simple Air Input** toggle that collapses the six rows into one
-  full-height tile.
+- **Air Input** toggle now lives in Touch Settings rather than the menu, above
+  the **Air Height** slider (15–50 % of the board, default 33 %) that replaced
+  the old Small/Normal/Large picker, plus an **Air Tile Outlines** toggle for the
+  white border and a **Simple Air Input** toggle that collapses the six rows into
+  one full-height tile.
 - **Release Delay** (0–250 ms, 1 ms steps, default 40 ms) keeps a tile or air
   zone pressed briefly after the finger leaves it, so two fingers resting near a
   border cannot emit a burst of press/release packets.
 - **Global tile sensitivity** slider (0–100 %, default 100 %) that sets every
-  tile at once, with a **Set Tiles Individually** toggle that reveals one slider
-  per tile for overriding individual tiles. Lower values shrink the band that can
-  start a press, which removes accidental neighbour hits; a finger that already
-  owns a tile keeps it, so slides still cross borders cleanly.
+  tile at once, with a **Set Tiles Individually** toggle directly beneath it that
+  replaces the global slider with one slider per tile. Lower values shrink the
+  band that can start a press, which removes accidental neighbour hits; a finger
+  that already owns a tile keeps it, so slides still cross borders cleanly.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
 - Zones are released when the app goes to the background, so nothing sticks.
 - The connection banner is gone; the status text only appears in the top centre
   while the PC is not connected.
+- The menu icon is now three dots instead of a chevron, the grey divider under
+  the header is gone, and hiding the air outlines draws a single white line
+  between the air strip and the slider.
 - The app is now called **Chuni Control**, and the About sheet is no longer in
   the menu.
+
+### 1.4
+
+Air Input toggle moved into Touch Settings, three-dot menu icon, header divider
+removed, white separator above the slider when air outlines are hidden, and the
+global sensitivity slider now hides when per-tile sensitivity is on.
 
 ### 1.3
 
