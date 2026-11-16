@@ -12,6 +12,18 @@ Two GitHub Actions workflows live in this folder:
 1. Tag the commit with a version, e.g. `v1.1.2`, and push the tag. The tag push alone starts the build.
 2. Optionally create a GitHub release from that tag. When it is **published**, the workflow also attaches `Brokenithm-SwiftUI-1.1.2-unsigned.ipa` plus a `.sha256` to the release.
 
+### Triggering a build by hand
+
+`workflow_dispatch`'s **Use workflow from** dropdown only lists *branches* — tags are
+not selectable there, so an existing tag cannot be picked from the UI. Use one of
+these instead:
+
+| Goal | Do this |
+| --- | --- |
+| Build whatever is on `main` | Push to `main` (the workflow runs on `push: branches: [main]`), or run the workflow manually and leave `version` empty. |
+| Build a specific version string | Run the workflow manually and set the `version` input, e.g. `1.1.2`. |
+| Build an exact tag | Publish a GitHub release from that tag (**Releases → Draft a new release → choose tag → Publish**). |
+
 ## How the TestFlight job signs
 
 The pipeline mirrors the AzuraCast Radio repo. The archive is signed **manually** with an Apple Distribution certificate from secrets. The App Store provisioning profile is fetched, or created, by the fastlane `provision` lane in `fastlane/Fastfile` through the App Store Connect API, using the same API key. The lane matches the portal certificate to the one in the CI keychain by serial number, switches the app target to manual signing for Release, and reports the profile name to the Export step, which writes it into `.github/ExportOptions.plist`. The `beta` lane then uploads with `pilot`, waits for Apple to process the build, and distributes it.
