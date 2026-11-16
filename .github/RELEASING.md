@@ -4,7 +4,7 @@ Two GitHub Actions workflows live in this folder:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `workflows/release-ipa.yml` | Publishing a GitHub release, pushing a `v*` tag, or a manual run | Builds an unsigned Release IPA, uploads it as a workflow artifact and attaches it to the release. The version comes from the tag (`v1.2.3` → `1.2.3`). No secrets required. On failure it prints the compiler errors into the run summary and uploads `build/xcodebuild.log` as the `xcodebuild-log` artifact. |
+| `workflows/release-ipa.yml` | Publishing a GitHub release, pushing a `v*` tag, pushing `main`, or a manual run | Builds an unsigned Release IPA, uploads it as a workflow artifact and attaches it to the release. The version comes from the tag (`v1.2.3` → `1.2.3`), then the manual `version` input, then the project's `MARKETING_VERSION`. No secrets required. On failure it prints the compiler errors into the run summary and uploads `build/xcodebuild.log` as the `xcodebuild-log` artifact. |
 | `workflows/testflight.yml` | 1st of each month at 14:00 UTC (or manual run) | Archives a signed build and uploads it to App Store Connect / TestFlight. Skips automatically if there were no commits in the last month (tick *force* on a manual run to override). |
 
 ## Cutting a release
