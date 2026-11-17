@@ -369,6 +369,7 @@ extension View {
     public func sensoryFeedback<T: Equatable>(_ feedback: SensoryFeedback, trigger: T) -> some View { self }
     public func pickerStyle<S: PickerStyle>(_ s: S) -> some View { self }
     public func listRowSeparator(_ visibility: Visibility) -> some View { self }
+    public func allowsHitTesting(_ enabled: Bool) -> some View { self }
 }
 
 public struct Visibility: Equatable {

@@ -10,6 +10,7 @@
 #
 set -euo pipefail
 
+# This script lives in scripts/; git commands need the repo root.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 

@@ -68,7 +68,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     # Never run this job in forks (they have no secrets anyway, but fail fast).
-    if: github.repository == 'OWCramer/Brokenithm-SwiftUI'
+    if: github.repository == 'Noxenius/chunitroller'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -255,11 +255,11 @@ jobs:
           fi
           /usr/libexec/PlistBuddy \
             -c "Set :provisioningProfiles:$BUNDLE_ID $PROFILE" \
-            .github/ExportOptions.plist
+            "$GITHUB_WORKSPACE/.github/ExportOptions.plist"
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/$SCHEME.xcarchive" \
-            -exportOptionsPlist .github/ExportOptions.plist \
+            -exportOptionsPlist "$GITHUB_WORKSPACE/.github/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \

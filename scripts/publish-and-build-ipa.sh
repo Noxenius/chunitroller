@@ -16,6 +16,7 @@
 #
 set -euo pipefail
 
+# This script lives in scripts/; git commands need the repo root.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
@@ -29,7 +30,7 @@ if ! command -v "$GH" >/dev/null 2>&1; then
 fi
 
 if [[ -z "$REPO" ]]; then
-  REPO="$("$GH" api user --jq .login)/brokenithm-swiftui"
+  REPO="$("$GH" api user --jq .login)/chunitroller"
 fi
 OWNER="${REPO%%/*}"
 NAME="${REPO##*/}"
@@ -39,7 +40,7 @@ echo "Target repository: $REPO"
 # 1. Create the repository if it does not exist yet.
 if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
   echo "Creating $REPO (private)…"
-  "$GH" repo create "$REPO" --private --disable-wiki --description "Brokenithm controller with per-tile sensitivity and release delay"
+  "$GH" repo create "$REPO" --private --disable-wiki --description "Chuni Control: Brokenithm-compatible iPad controller plus webcam air input"
 fi
 
 # 2. Push the current branch.

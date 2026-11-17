@@ -31,9 +31,10 @@ struct InputBoardView: View {
                         showOutlines: settings.showAirOutlines,
                         simple: settings.simpleAir
                     )
-                    if !settings.showAirOutlines {
+                    if !settings.showAirOutlines && connection?.status == "Connected" {
                         // Without the tile borders the strip and the slider blur
-                        // together, so draw one line between them.
+                        // together, so draw one line between them. It is only
+                        // needed once the PC is attached and the board is live.
                         Rectangle()
                             .fill(Color.white)
                             .frame(height: 1)

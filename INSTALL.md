@@ -13,10 +13,11 @@ The repo already contains `.github/workflows/release-ipa.yml`, which builds an
 ### A1. One command, if you hand over a token
 
 `scripts/publish-and-build-ipa.sh` creates the repo (private), pushes `main`,
-dispatches the workflow, waits for it, and drops the IPA in `dist/`:
+dispatches the workflow, waits for it, and drops the IPA in `dist/` at the repo
+root:
 
 ```bash
-GH_TOKEN=github_pat_xxx ./scripts/publish-and-build-ipa.sh your-user/brokenithm-swiftui
+GH_TOKEN=github_pat_xxx ./scripts/publish-and-build-ipa.sh your-user/chunitroller
 ```
 
 The token needs these repository permissions:
@@ -34,7 +35,8 @@ echoes the token and writes nothing except `dist/`.
 ### A2. By hand
 
 1. Push this folder to a GitHub repository (or fork
-   `OWCramer/Brokenithm-SwiftUI` and copy these files over it).
+   `OWCramer/Brokenithm-SwiftUI` and copy these files over it). The workflows
+   expect the Xcode project at the repo root.
 2. Open **Actions → Release IPA → Run workflow** on `main`.
 3. When the run finishes, download the `Chuni-Control-<version>-unsigned.ipa`
    artifact from the run summary.
@@ -49,7 +51,8 @@ that is needed to get the workflow running.
 
 ## Option B — Local macOS build
 
-Requires Xcode 16 or newer (the project targets iOS 18).
+Requires Xcode 16 or newer (the project targets iOS 18). Run the script from
+the repo root.
 
 ```bash
 ./scripts/build-unsigned-ipa.sh          # uses MARKETING_VERSION from the project
@@ -57,7 +60,7 @@ Requires Xcode 16 or newer (the project targets iOS 18).
 ```
 
 The script writes `Chuni-Control-<version>-unsigned.ipa` and its `.sha256`
-next to itself. It is the same command sequence the CI workflow uses:
+at the repo root. It is the same command sequence the CI workflow uses:
 `xcodebuild` with `CODE_SIGNING_ALLOWED=NO`, then zip the `.app` into
 `Payload/`.
 
@@ -116,8 +119,16 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
   between the air strip and the slider.
 - The air tiles stay dark when tapped while the PC is disconnected, matching the
   ground slider, instead of flashing grey with no connection behind them.
+- While disconnected the air outlines and the separator line are hidden too, so
+  the board is one plain black surface, and the status text sits in the middle
+  of the screen instead of the top bar.
 - The app is now called **Chuni Control**, and the About sheet is no longer in
   the menu.
+
+### 1.6
+
+Air outlines and the separator line now hide while disconnected, and the
+"Not Connected" text moved to the centre of the screen.
 
 ### 1.5
 

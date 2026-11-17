@@ -20,36 +20,38 @@ struct ContentView: View {
                 .foregroundStyle(.black)
                 .ignoresSafeArea()
             VStack(spacing: 0) {
-                ZStack {
-                    if connection?.status != "Connected" {
-                        Text(connection?.status ?? "Not Connected")
-                            .foregroundStyle(.white)
-                    }
-                    HStack {
-                        Spacer()
-                        Menu {
-                            Button("Touch Settings", systemImage: "hand.tap") {
-                                touchSettingsShowing.toggle()
-                            }
-                            Button("Restart Connection", systemImage: "arrow.clockwise") {
-                                try? connection?.restart()
-                            }
-                            Button("Tap Card", systemImage: "person.text.rectangle") {
-                                connection?.tapCard()
-                            }
-                            Button("Insert Coin", systemImage: "dollarsign.circle") {
-                                connection?.insertCoin()
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                                .font(.title2)
-                                .padding(.horizontal)
-                                .padding(.vertical, 5)
-                                .foregroundStyle(.white)
+                HStack {
+                    Spacer()
+                    Menu {
+                        Button("Touch Settings", systemImage: "hand.tap") {
+                            touchSettingsShowing.toggle()
                         }
+                        Button("Restart Connection", systemImage: "arrow.clockwise") {
+                            try? connection?.restart()
+                        }
+                        Button("Tap Card", systemImage: "person.text.rectangle") {
+                            connection?.tapCard()
+                        }
+                        Button("Insert Coin", systemImage: "dollarsign.circle") {
+                            connection?.insertCoin()
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title2)
+                            .padding(.horizontal)
+                            .padding(.vertical, 5)
+                            .foregroundStyle(.white)
                     }
                 }
                 InputBoardView(connection: $connection, airOn: $airOn)
+            }
+            if connection?.status != "Connected" {
+                // Centred over the whole board, and never steals a touch from
+                // the slider underneath it.
+                Text(connection?.status ?? "Not Connected")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .allowsHitTesting(false)
             }
         }
         .ignoresSafeArea(edges: [.bottom])
