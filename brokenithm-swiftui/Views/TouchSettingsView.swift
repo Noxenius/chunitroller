@@ -25,25 +25,31 @@ struct TouchSettingsView: View {
                     Toggle(isOn: $airOn.animation(.bouncy(duration: 0.3, extraBounce: 0.2))) {
                         Text("Air Input")
                     }
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Air Height")
-                            Spacer()
-                            Text(String(format: "%.0f%%", settings.airHeightFraction * 100))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
+                    if airOn {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Air Height")
+                                Spacer()
+                                Text(String(format: "%.0f%%", settings.airHeightFraction * 100))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
+                            Slider(
+                                value: $settings.airHeightFraction,
+                                in: InputSettings.minAirHeightFraction...InputSettings.maxAirHeightFraction
+                            )
                         }
-                        Slider(
-                            value: $settings.airHeightFraction,
-                            in: InputSettings.minAirHeightFraction...InputSettings.maxAirHeightFraction
-                        )
+                        Toggle("Air Tile Outlines", isOn: $settings.showAirOutlines)
+                        Toggle("Simple Air Input", isOn: $settings.simpleAir)
                     }
-                    Toggle("Air Tile Outlines", isOn: $settings.showAirOutlines)
-                    Toggle("Simple Air Input", isOn: $settings.simpleAir)
                 } header: {
                     Text("Air Input")
                 } footer: {
-                    Text("Whether the air strip is shown at all, how much of the screen it takes, whether its tiles draw a white border, and whether it is split into six rows or one full-height tile.")
+                    if airOn {
+                        Text("How much of the screen the air strip takes, whether its tiles draw a white border, and whether it is split into six rows or one full-height tile.")
+                    } else {
+                        Text("The air strip is hidden. Turn this on to show it and to set its height, outlines and row layout.")
+                    }
                 }
 
                 Section {

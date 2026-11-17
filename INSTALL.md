@@ -125,6 +125,11 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - The app is now called **Chunitroller**, and the About sheet is no longer in
   the menu.
 
+### 1.8
+
+Turning **Air Input** off now hides the Air Height slider, the outlines toggle
+and the Simple Air Input toggle, leaving just the switch.
+
 ### 1.7
 
 The home-screen name is now **Chunitroller**, and the IPA is
