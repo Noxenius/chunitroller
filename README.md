@@ -1,10 +1,10 @@
-# Chuni Control (iPad app)
+# Chunitroller (iPad app)
 
 The iPad side of the controller: a touch board plus six air rows that stream
 input to a PC-side CHUNITHM adapter over TCP.
 
 This is a fork of [OWCramer/Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
-with per-tile sensitivity, a release delay, a movable air height and a
+with per-tile sensitivity, a release delay, a movable air height and a toggleable
 simplified single-row air mode. The webcam half of the same idea lives in
 [`Noxenius/aircam`](https://github.com/Noxenius/aircam).
 
