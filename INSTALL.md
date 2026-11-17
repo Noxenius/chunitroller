@@ -38,7 +38,7 @@ echoes the token and writes nothing except `dist/`.
    `OWCramer/Brokenithm-SwiftUI` and copy these files over it). The workflows
    expect the Xcode project at the repo root.
 2. Open **Actions → Release IPA → Run workflow** on `main`.
-3. When the run finishes, download the `Chuni-Control-<version>-unsigned.ipa`
+3. When the run finishes, download the `Chunitroller-<version>-unsigned.ipa`
    artifact from the run summary.
 
 Publishing a GitHub release tagged `v1.1.2` does the same thing automatically and
@@ -59,7 +59,7 @@ the repo root.
 ./scripts/build-unsigned-ipa.sh 1.1.2    # or pass a version explicitly
 ```
 
-The script writes `Chuni-Control-<version>-unsigned.ipa` and its `.sha256`
+The script writes `Chunitroller-<version>-unsigned.ipa` and its `.sha256`
 at the repo root. It is the same command sequence the CI workflow uses:
 `xcodebuild` with `CODE_SIGNING_ALLOWED=NO`, then zip the `.app` into
 `Payload/`.
@@ -122,8 +122,14 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 - While disconnected the air outlines and the separator line are hidden too, so
   the board is one plain black surface, and the status text sits in the middle
   of the screen instead of the top bar.
-- The app is now called **Chuni Control**, and the About sheet is no longer in
+- The app is now called **Chunitroller**, and the About sheet is no longer in
   the menu.
+
+### 1.7
+
+The home-screen name is now **Chunitroller**, and the IPA is
+`Chunitroller-<version>-unsigned.ipa`. The bundle ID is unchanged, so it still
+replaces an existing install and keeps its saved settings.
 
 ### 1.6
 
@@ -145,7 +151,7 @@ global sensitivity slider now hides when per-tile sensitivity is on.
 
 Simple Air Input toggle, connection glow removed in favour of a top-centre
 "Not Connected" label, and the app renamed to Chuni Control (IPA is now
-`Chuni-Control-<version>-unsigned.ipa`).
+`Chunitroller-<version>-unsigned.ipa`).
 
 ### 1.2
 

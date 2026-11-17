@@ -40,7 +40,7 @@ echo "Target repository: $REPO"
 # 1. Create the repository if it does not exist yet.
 if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
   echo "Creating $REPO (private)…"
-  "$GH" repo create "$REPO" --private --disable-wiki --description "Chuni Control: Brokenithm-compatible iPad controller plus webcam air input"
+  "$GH" repo create "$REPO" --private --disable-wiki --description "Chunitroller: Brokenithm-compatible iPad controller plus webcam air input"
 fi
 
 # 2. Push the current branch.

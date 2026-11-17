@@ -119,7 +119,7 @@ jobs:
           set -euo pipefail
           APP="build/DerivedData/Build/Products/Release-iphoneos/$SCHEME.app"
           test -d "$APP"
-          IPA="Chuni-Control-${{ steps.version.outputs.version }}-unsigned.ipa"
+          IPA="Chunitroller-${{ steps.version.outputs.version }}-unsigned.ipa"
           rm -rf build/Payload && mkdir -p build/Payload
           cp -R "$APP" build/Payload/
           (cd build && zip -qry "../$IPA" Payload)
