@@ -82,6 +82,12 @@ struct ContentView: View {
         .onChange(of: inputSettings.showPerTileSensitivity) {
             inputSettings.save()
         }
+        .onChange(of: inputSettings.showTouchIndicators) {
+            inputSettings.save()
+        }
+        .onChange(of: inputSettings.solidTouchIndicators) {
+            inputSettings.save()
+        }
         .onAppear {
             connection = try? Listener()
             if connection != nil {

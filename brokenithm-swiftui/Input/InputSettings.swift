@@ -29,6 +29,8 @@ final class InputSettings {
         static let airOutlines = "touchAirOutlines"
         static let simpleAir = "touchSimpleAir"
         static let showPerTileSensitivity = "touchShowPerTileSensitivity"
+        static let showTouchIndicators = "touchShowIndicators"
+        static let solidTouchIndicators = "touchSolidIndicators"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -78,6 +80,14 @@ final class InputSettings {
     /// Whether Touch Settings lists one slider per tile.
     var showPerTileSensitivity: Bool
 
+    /// Whether a touched lane is highlighted in white at all. Off leaves the
+    /// slider showing only the colours the game sends.
+    var showTouchIndicators: Bool
+
+    /// Draw the touch highlight as one solid rectangle per tile, the way the
+    /// original app did, instead of the per-zone LED slots.
+    var solidTouchIndicators: Bool
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
@@ -104,6 +114,10 @@ final class InputSettings {
         self.simpleAir = (defaults.object(forKey: Keys.simpleAir) as? NSNumber)?.boolValue ?? false
         self.showPerTileSensitivity =
             (defaults.object(forKey: Keys.showPerTileSensitivity) as? NSNumber)?.boolValue ?? false
+        self.showTouchIndicators =
+            (defaults.object(forKey: Keys.showTouchIndicators) as? NSNumber)?.boolValue ?? true
+        self.solidTouchIndicators =
+            (defaults.object(forKey: Keys.solidTouchIndicators) as? NSNumber)?.boolValue ?? false
     }
 
     var releaseDelay: TimeInterval {
@@ -131,6 +145,8 @@ final class InputSettings {
         showAirOutlines = true
         simpleAir = false
         showPerTileSensitivity = false
+        showTouchIndicators = true
+        solidTouchIndicators = false
         save()
     }
 
@@ -141,5 +157,7 @@ final class InputSettings {
         defaults.set(showAirOutlines, forKey: Keys.airOutlines)
         defaults.set(simpleAir, forKey: Keys.simpleAir)
         defaults.set(showPerTileSensitivity, forKey: Keys.showPerTileSensitivity)
+        defaults.set(showTouchIndicators, forKey: Keys.showTouchIndicators)
+        defaults.set(solidTouchIndicators, forKey: Keys.solidTouchIndicators)
     }
 }

@@ -215,6 +215,27 @@ do {
     check(reloaded.globalSensitivity == 1, "reset restores full sensitivity")
 }
 
+// 10b. Touch indicator toggles default on/off, persist and reset.
+do {
+    let suite = "test-\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    let settings = InputSettings(defaults: defaults)
+    check(settings.showTouchIndicators, "touch indicators default on")
+    check(!settings.solidTouchIndicators, "solid highlight defaults off")
+
+    settings.showTouchIndicators = false
+    settings.solidTouchIndicators = true
+    settings.save()
+
+    let reloaded = InputSettings(defaults: defaults)
+    check(!reloaded.showTouchIndicators, "indicator toggle persists")
+    check(reloaded.solidTouchIndicators, "solid highlight persists")
+
+    reloaded.reset()
+    check(reloaded.showTouchIndicators, "reset restores touch indicators")
+    check(!reloaded.solidTouchIndicators, "reset restores per slot highlight")
+}
+
 // 11. Simple air collapses the six rows into one tile that presses every zone.
 do {
     let settings = InputSettings(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)

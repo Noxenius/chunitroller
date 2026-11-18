@@ -36,10 +36,10 @@ final class TouchInputEngine {
     /// Visual air row (top to bottom) to protocol air zone.
     private static let airZoneOrder = [4, 5, 2, 3, 0, 1]
 
-    /// 32 slider zones, protocol order. Only kept for parity with the original
-    /// view hierarchy; SliderView renders from the LED array, so this is not
-    /// observed and does not invalidate the view on every touch move.
-    @ObservationIgnored private(set) var lanesTouching: [UInt8] = Array(repeating: 0, count: sliderZoneCount)
+    /// 32 slider zones, protocol order. Observed because the touch indicator
+    /// overlay reads it; it only changes when the pressed set changes, not on
+    /// every touch move.
+    private(set) var lanesTouching: [UInt8] = Array(repeating: 0, count: sliderZoneCount)
 
     /// 6 air zones, protocol order, used for the air strip highlight.
     private(set) var airTouching: [UInt8] = Array(repeating: 0, count: airZoneCount)

@@ -53,6 +53,21 @@ struct TouchSettingsView: View {
                 }
 
                 Section {
+                    Toggle("Show Touch Indicators", isOn: $settings.showTouchIndicators)
+                    if settings.showTouchIndicators {
+                        Toggle("Solid Tile Highlight", isOn: $settings.solidTouchIndicators)
+                    }
+                } header: {
+                    Text("Touch Indicators")
+                } footer: {
+                    if settings.showTouchIndicators {
+                        Text("Whether a held tile lights up white. Solid Tile Highlight restores the original look, where the whole tile turns into one white rectangle instead of only the touched LED slot.")
+                    } else {
+                        Text("Held tiles are not highlighted. The slider shows only the colours the game sends, which is what you want once the cabinet LEDs are working.")
+                    }
+                }
+
+                Section {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Release Delay")
