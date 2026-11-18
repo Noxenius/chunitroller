@@ -3,6 +3,11 @@ name: Release IPA
 # Builds an UNSIGNED .ipa and attaches it to the GitHub release.
 # Users install it themselves with Sideloadly / AltStore / TrollStore, which
 # re-sign it with their own Apple ID. No certificates or secrets are used here.
+#
+# The build itself lives in build-ipa.yml so it can be retried on a second
+# runner label. GitHub-hosted macOS arm64 jobs are capacity constrained and a
+# queued job is sometimes dropped after ~15 minutes with "The job was not
+# acquired by Runner of type hosted", which used to fail the whole release.
 
 on:
   release:
@@ -20,125 +25,27 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write   # the build job uploads the asset to the release
 
 concurrency:
   group: release-ipa-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  SCHEME: brokenithm-swiftui
-  PROJECT: brokenithm-swiftui.xcodeproj
-
 jobs:
   build:
     name: Build unsigned IPA
-    runs-on: macos-26
-    permissions:
-      contents: write   # needed to upload the asset to the release
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    uses: ./.github/workflows/build-ipa.yml
+    with:
+      runs_on: macos-26
+      version: ${{ inputs.version || '' }}
 
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Resolve version numbers
-        id: version
-        env:
-          TAG: ${{ github.event.release.tag_name || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          # Marketing version comes from the release tag ("v1.2.3" -> "1.2.3"),
-          # then a manual dispatch input, then the project value.
-          if [[ -n "${TAG:-}" ]]; then
-            VERSION="${TAG#v}"
-          elif [[ -n "${INPUT_VERSION:-}" ]]; then
-            VERSION="${INPUT_VERSION#v}"
-          else
-            VERSION="$(sed -nE 's/^[[:space:]]*MARKETING_VERSION = ([^;]+);/\1/p' "$PROJECT/project.pbxproj" | head -1)"
-          fi
-          BUILD_NUMBER="$(date -u +%Y%m%d%H%M)"
-          echo "version=$VERSION"      >> "$GITHUB_OUTPUT"
-          echo "build=$BUILD_NUMBER"   >> "$GITHUB_OUTPUT"
-          echo "Version $VERSION ($BUILD_NUMBER)"
-
-      - name: Build (Release, signing disabled)
-        run: |
-          set -euo pipefail
-          mkdir -p build
-          set +e
-          xcodebuild \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build/DerivedData \
-            MARKETING_VERSION="${{ steps.version.outputs.version }}" \
-            CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGN_ENTITLEMENTS="" \
-            build > build/xcodebuild.log 2>&1
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ]; then
-            errors="$(grep -nE "(error|fatal error):" build/xcodebuild.log | head -100 || true)"
-            if [ -z "$errors" ]; then
-              errors="$(tail -n 100 build/xcodebuild.log)"
-            fi
-            {
-              echo "### xcodebuild failed (exit $status)"
-              echo '```'
-              echo "$errors"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "$errors"
-            exit "$status"
-          fi
-          if command -v xcbeautify >/dev/null 2>&1; then
-            xcbeautify --renderer github-actions < build/xcodebuild.log
-          else
-            grep -E "(warning|error):" build/xcodebuild.log || true
-          fi
-
-      - name: Upload build log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xcodebuild-log
-          path: build/xcodebuild.log
-          if-no-files-found: ignore
-
-      - name: Package IPA
-        id: package
-        run: |
-          set -euo pipefail
-          APP="build/DerivedData/Build/Products/Release-iphoneos/$SCHEME.app"
-          test -d "$APP"
-          IPA="Chunitroller-${{ steps.version.outputs.version }}-unsigned.ipa"
-          rm -rf build/Payload && mkdir -p build/Payload
-          cp -R "$APP" build/Payload/
-          (cd build && zip -qry "../$IPA" Payload)
-          shasum -a 256 "$IPA" | tee "$IPA.sha256"
-          echo "ipa=$IPA" >> "$GITHUB_OUTPUT"
-
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.package.outputs.ipa }}
-          path: |
-            ${{ steps.package.outputs.ipa }}
-            ${{ steps.package.outputs.ipa }}.sha256
-          if-no-files-found: error
-
-      - name: Attach IPA to GitHub release
-        if: github.event_name == 'release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-          IPA: ${{ steps.package.outputs.ipa }}
-        run: gh release upload "$TAG" "$IPA" "$IPA.sha256" --clobber --repo "$GITHUB_REPOSITORY"
+  # Same build on a different arm64 pool, only if the first never got a runner.
+  # macos-15 is a separate image queue, so it usually starts immediately.
+  build-fallback:
+    name: Build unsigned IPA (fallback)
+    needs: build
+    if: needs.build.result == 'failure'
+    uses: ./.github/workflows/build-ipa.yml
+    with:
+      runs_on: macos-15
+      version: ${{ inputs.version || '' }}
