@@ -45,10 +45,14 @@ jobs:
   # A dropped queue shows up as `cancelled`, not `failure`: GitHub gives up on
   # the job after ~15 minutes without ever assigning a runner. Retrying only on
   # `cancelled` keeps a genuine compile error from burning a second runner.
+  #
+  # `always()` is required: a job-level `if` is implicitly ANDed with
+  # `success()`, which is false once the needed job is cancelled, so without it
+  # the fallback is skipped in exactly the case it exists for.
   build-fallback:
     name: Build unsigned IPA (fallback)
     needs: build
-    if: needs.build.result == 'cancelled'
+    if: ${{ always() && needs.build.result == 'cancelled' }}
     uses: ./.github/workflows/build-ipa.yml
     with:
       runs_on: macos-15
