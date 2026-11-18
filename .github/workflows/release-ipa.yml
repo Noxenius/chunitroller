@@ -41,10 +41,14 @@ jobs:
 
   # Same build on a different arm64 pool, only if the first never got a runner.
   # macos-15 is a separate image queue, so it usually starts immediately.
+  #
+  # A dropped queue shows up as `cancelled`, not `failure`: GitHub gives up on
+  # the job after ~15 minutes without ever assigning a runner. Retrying only on
+  # `cancelled` keeps a genuine compile error from burning a second runner.
   build-fallback:
     name: Build unsigned IPA (fallback)
     needs: build
-    if: needs.build.result == 'failure'
+    if: needs.build.result == 'cancelled'
     uses: ./.github/workflows/build-ipa.yml
     with:
       runs_on: macos-15
