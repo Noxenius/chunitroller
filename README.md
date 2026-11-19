@@ -61,6 +61,22 @@ SWIFTC=/path/to/swiftc ./Tests/run-engine-tests.sh     # touch engine behaviour
 The view typecheck exists because a bad `Slider` overload shipped in 1.1.1 and
 only failed on the macOS runner.
 
+## Slider LEDs on Linux
+
+Real slider colours come from the game as `cLED` frames. segatools emits them on
+`\\.\pipe\chuni_led`, which on Linux needs the Outflow bridge inside the Wine
+prefix; serial output is simpler because a Wine COM port is just a symlink to a
+Unix device. `scripts/led-bridge.sh` wires `COM5` to a PTY and forwards it to
+backflow:
+
+```bash
+./scripts/led-bridge.sh -d     # start, then launch the game
+./scripts/led-bridge.sh -k     # stop
+```
+
+See [INSTALL.md](INSTALL.md#slider-leds-on-linux) for the matching `segatools.ini`
+settings and the Wine `dosdevices` caveat.
+
 ## Version history
 
 See the *What changed in this build* section of [`INSTALL.md`](INSTALL.md).

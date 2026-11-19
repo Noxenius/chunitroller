@@ -93,6 +93,48 @@ Nothing in the wire protocol changed, so no server-side update is needed:
 That is the same protocol backflow's `input.brokenithm` backend, slidershim,
 Brokenithm-Evolved and the original Brokenithm server already speak.
 
+## Slider LEDs on Linux
+
+The white rectangle under a held tile is drawn by the app itself. Real slider
+colours come from the game and reach the iPad as `cLED` frames, which means
+segatools has to hand its LED data to backflow first. On Windows that happens
+over the named pipe `\\.\pipe\chuni_led` through the Outflow bridge. On Linux
+that pipe is a Wine-only object and needs a second process inside the prefix.
+
+Serial output avoids the whole problem, because under Wine a COM port is just a
+symlink in `~/.wine/dosdevices` and can point at a Unix PTY:
+
+```
+segatools -> COM5 -> /dev/pts/N -> socat -> /tmp/chuniio_rgb.sock -> backflow -> iPad
+```
+
+`scripts/led-bridge.sh` sets that up:
+
+```bash
+./scripts/led-bridge.sh -d     # start (creates /tmp/chuni_led_pty, links COM5)
+./scripts/led-bridge.sh -k     # stop
+```
+
+and `segatools.ini` needs:
+
+```ini
+[led]
+controllerLedOutputPipe=0
+controllerLedOutputSerial=1
+controllerLedOutputOpeNITHM=0
+serialPort=COM5
+serialBaud=921600
+```
+
+Wine rewrites `dosdevices/com*` back to `/dev/ttyS*` whenever it boots the
+wineserver, and those nodes are `root:dialout`, so the port then fails to open
+with "Access denied". The script therefore starts the wineserver first and only
+then points `COM5` at the PTY. Start it before the game.
+
+In the app, turn **Show Touch Indicators** off in Touch Settings to see only the
+game's colours, or leave it on with **Solid Tile Highlight** for the original
+white rectangles.
+
 ## What changed in this build
 
 - New **Touch Settings** sheet in the top-right menu.
@@ -111,6 +153,12 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
   that already owns a tile keeps it, so slides still cross borders cleanly.
 - Packets are only sent when the resulting state actually changes, instead of on
   every touch move.
+- **Show Touch Indicators** (default on) in Touch Settings hides the white
+  highlight a held tile paints, so the slider shows only the colours the game
+  sends. **Solid Tile Highlight** restores the original look, where the whole
+  tile becomes one white rectangle instead of only the touched LED slot.
+- `cLED` frames are decoded as 32 slots of `[g, r, b]` and resynchronised when a
+  frame arrives split, so game colours land on the right lane.
 - Zones are released when the app goes to the background, so nothing sticks.
 - The connection banner is gone; the status text only appears in the top centre
   while the PC is not connected.
