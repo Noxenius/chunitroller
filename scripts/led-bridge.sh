@@ -28,14 +28,19 @@ LINK="${LINK:-/tmp/chuni_led_pty}"
 PORT="${PORT:-COM5}"
 LOG="${LOG:-/tmp/chuni-led-bridge.log}"
 PIDFILE="${PIDFILE:-/tmp/chuni-led-bridge.pid}"
-GAME_PREFIX="${GAME_PREFIX:-$HOME/CHUNI/Chuni-Charewa2}"
+GAME_PREFIX="${GAME_PREFIX:-$HOME/CHUNI/Chuni-Charewa2/pfx}"
 # Wine prefixes whose dosdevices must point at the PTY. The game runs in its own
 # prefix, not ~/.wine, so linking only the default prefix leaves the game opening
-# /dev/ttyS* (root:dialout) and silently dropping every LED frame.
+# /dev/ttyS* (root:dialout) and silently dropping every LED frame. The launcher
+# directory also carries a dosdevices tree, so link that as well when it exists.
 if [[ -n ${WINE_DEVICES:-} ]]; then
     PREFIXES=("$WINE_DEVICES")
 else
-    PREFIXES=("$GAME_PREFIX/dosdevices" "$HOME/.wine/dosdevices")
+    PREFIXES=(
+        "$GAME_PREFIX/dosdevices"
+        "$(dirname "$GAME_PREFIX")/dosdevices"
+        "$HOME/.wine/dosdevices"
+    )
 fi
 
 info() { printf 'led-bridge: %s\n' "$*"; }
