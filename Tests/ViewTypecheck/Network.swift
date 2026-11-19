@@ -2,13 +2,30 @@
 @_exported import Foundation
 @_exported import Observation
 
+public enum NWEndpoint {
+    public struct Port: RawRepresentable, Hashable, Sendable, ExpressibleByIntegerLiteral {
+        public let rawValue: UInt16
+        public init(rawValue: UInt16) { self.rawValue = rawValue }
+        public init(integerLiteral value: UInt16) { self.rawValue = value }
+    }
+}
+
 public final class NWListener {
     public struct Service {
         public init(type: String, domain: String? = nil, name: String? = nil) {}
     }
+    public enum State: Equatable {
+        case setup
+        case waiting
+        case ready
+        case failed(NWError)
+        case cancelled
+    }
     public var service: Service?
     public var newConnectionHandler: ((NWConnection) -> Void)?
-    public init(using parameters: NWParameters, on port: UInt16?) throws {}
+    public var stateUpdateHandler: ((State) -> Void)?
+    public var state: State = .setup
+    public init(using parameters: NWParameters, on port: NWEndpoint.Port) throws {}
     public func start(queue: DispatchQueue) {}
     public func cancel() {}
 }
@@ -29,7 +46,7 @@ public final class NWConnection {
     public final class ContentContext {}
 }
 
-public struct NWError: Error {}
+public struct NWError: Error, Equatable {}
 
 public struct NWParameters {
     public static var tcp: NWParameters { NWParameters() }

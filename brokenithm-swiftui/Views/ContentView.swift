@@ -89,8 +89,11 @@ struct ContentView: View {
             inputSettings.save()
         }
         .onAppear {
-            connection = try? Listener()
-            if connection != nil {
+            // Recreating the listener here would bind 24864 a second time. The
+            // throwing init then fails, `try?` yields nil, and assigning it
+            // drops the only listener that was working.
+            if connection == nil {
+                connection = try? Listener()
                 connection?.start()
             }
         }
