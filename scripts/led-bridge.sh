@@ -28,7 +28,15 @@ LINK="${LINK:-/tmp/chuni_led_pty}"
 PORT="${PORT:-COM5}"
 LOG="${LOG:-/tmp/chuni-led-bridge.log}"
 PIDFILE="${PIDFILE:-/tmp/chuni-led-bridge.pid}"
-WINE_DEVICES="${WINE_DEVICES:-$HOME/.wine/dosdevices}"
+GAME_PREFIX="${GAME_PREFIX:-$HOME/CHUNI/Chuni-Charewa2}"
+# Wine prefixes whose dosdevices must point at the PTY. The game runs in its own
+# prefix, not ~/.wine, so linking only the default prefix leaves the game opening
+# /dev/ttyS* (root:dialout) and silently dropping every LED frame.
+if [[ -n ${WINE_DEVICES:-} ]]; then
+    PREFIXES=("$WINE_DEVICES")
+else
+    PREFIXES=("$GAME_PREFIX/dosdevices" "$HOME/.wine/dosdevices")
+fi
 
 info() { printf 'led-bridge: %s\n' "$*"; }
 die() { printf 'led-bridge: %s\n' "$*" >&2; exit 1; }
@@ -49,21 +57,28 @@ stop() {
 
 start() {
     command -v socat >/dev/null || die "socat is required (apt install socat)"
-    [[ -d $WINE_DEVICES ]] || die "no Wine prefix at $WINE_DEVICES"
+
+    local found=0
+    for devices in "${PREFIXES[@]}"; do
+        [[ -d $devices ]] && found=1
+    done
+    (( found )) || die "no Wine prefix dosdevices found (looked in ${PREFIXES[*]})"
 
     # Wine recreates dosdevices/com* pointing at /dev/ttyS* every time it boots
     # the wineserver, which clobbers our symlink and (since /dev/ttyS* is
-    # root:dialout) makes the port unopenable. Boot the server first so our
-    # link survives.
-    if ! pgrep -x wineserver >/dev/null && ! pgrep -x wineserver64 >/dev/null; then
-        info "starting wineserver"
-        wineserver -p >/dev/null 2>&1 || true
-        for _ in $(seq 1 40); do
-            pgrep -x wineserver >/dev/null && break
-            pgrep -x wineserver64 >/dev/null && break
-            sleep 0.25
-        done
-    fi
+    # root:dialout) makes the port unopenable. Boot each prefix's server first so
+    # our links survive.
+    for devices in "${PREFIXES[@]}"; do
+        [[ -d $devices ]] || continue
+        local prefix
+        prefix="$(dirname "$devices")"
+        WINEPREFIX="$prefix" wineserver -p >/dev/null 2>&1 || true
+    done
+    for _ in $(seq 1 40); do
+        pgrep -x wineserver >/dev/null && break
+        pgrep -x wineserver64 >/dev/null && break
+        sleep 0.25
+    done
 
     rm -f "$LINK"
 
@@ -87,8 +102,11 @@ start() {
 
     local pty
     pty="$(readlink -f "$LINK")"
-    ln -sfn "$pty" "$WINE_DEVICES/${PORT,,}"
-    info "$PORT -> $pty -> $SOCK"
+    for devices in "${PREFIXES[@]}"; do
+        [[ -d $devices ]] || continue
+        ln -sfn "$pty" "$devices/${PORT,,}"
+        info "$PORT -> $pty -> $SOCK (${devices%/*})"
+    done
 
     if [[ ! -S $SOCK ]]; then
         info "waiting for backflow to create $SOCK"
