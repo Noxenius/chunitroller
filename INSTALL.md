@@ -158,7 +158,13 @@ white rectangles.
   sends. **Solid Tile Highlight** restores the original look, where the whole
   tile becomes one white rectangle instead of only the touched LED slot.
 - `cLED` frames are decoded as 32 slots of `[g, r, b]` and resynchronised when a
-  frame arrives split, so game colours land on the right lane.
+  frame arrives split, so game colours land on the right lane. The wire order per
+  slot is `[b, r, g]`, which is why a serial frame of `(0, 255, 0)` shows red.
+- The listener is no longer rebound on every restart. Recreating it while the old
+  one still owned port 24864 failed, `try?` produced nil, and the app then showed
+  **Not Connected** until it was relaunched. A dead listener is now replaced
+  after a short delay instead, and a stale PC socket is dropped when a new one
+  connects.
 - Zones are released when the app goes to the background, so nothing sticks.
 - The connection banner is gone; the status text only appears in the top centre
   while the PC is not connected.

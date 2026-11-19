@@ -198,8 +198,9 @@ class Listener {
     /// Accumulates stream bytes and decodes every complete `cLED` frame.
     ///
     /// A frame is `[99, 'L', 'E', 'D']` followed by 96 payload bytes: 32 slots in
-    /// reverse display order, each BRG. The payload is reversed back into display
-    /// order and stored as `[g, r, b]` per slot, which is what `SliderView` reads.
+    /// reverse display order, each `[b, r, g]`. The payload is reversed back into
+    /// display order and stored as `[g, r, b]` per slot, which is what
+    /// `SliderView` reads.
     private func appendLED(_ data: Data) {
         ledBuffer.append(contentsOf: data)
 
@@ -214,7 +215,8 @@ class Listener {
             var slots = [UInt8](repeating: 0, count: 96)
             for slot in 0..<32 {
                 // Payload is reversed: slot 0 of the display is the last triplet.
-                // Each triplet is BRG, and SliderView reads a slot as [g, r, b].
+                // Each triplet is `[b, r, g]`, and SliderView reads a slot as
+                // `[g, r, b]`.
                 let source = payload.startIndex + (31 - slot) * 3
                 let target = slot * 3
                 slots[target] = payload[source + 2]     // g
