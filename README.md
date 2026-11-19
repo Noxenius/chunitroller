@@ -74,6 +74,9 @@ backflow:
 ./scripts/led-bridge.sh -k     # stop
 ```
 
+It links `COM5` in both `~/.wine` and the game prefix, so the game's own
+`dosdevices` points at the PTY too.
+
 See [INSTALL.md](INSTALL.md#slider-leds-on-linux) for the matching `segatools.ini`
 settings and the Wine `dosdevices` caveat.
 

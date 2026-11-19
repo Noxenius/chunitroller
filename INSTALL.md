@@ -115,6 +115,10 @@ segatools -> COM5 -> /dev/pts/N -> socat -> /tmp/chuniio_rgb.sock -> backflow ->
 ./scripts/led-bridge.sh -k     # stop
 ```
 
+It links `COM5` in both `~/.wine` and the game prefix
+(`~/CHUNI/Chuni-Charewa2`), because the game does not run in the default prefix.
+Override the game path with `GAME_PREFIX=/path/to/prefix` if yours differs.
+
 and `segatools.ini` needs:
 
 ```ini
