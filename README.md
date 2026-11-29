@@ -7,11 +7,9 @@ board plus six air rows, and the input goes to the PC over TCP.
 > assistant and then poking at it until it worked. It's a hobby project, so
 > expect a rough edge or two — but it plays.
 
-I forked this from [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
-and added the things I kept wanting while playing: per-tile sensitivity, a small
-release delay so a finger resting on a border doesn't spam press/release packets,
-a movable air height, and a simplified single-row air mode. If you'd rather not
-use an iPad, the webcam version of the same idea lives in
+This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
+with per-tile sensitivity, a release delay, a movable air height and a simplified
+single-row air mode. For the webcam version, see
 [aircam](https://github.com/Noxenius/aircam).
 
 ## What it talks to
@@ -31,16 +29,12 @@ Brokenithm-Evolved and the original Brokenithm server already speak.
 
 There's a **Touch Settings** sheet in the top-right menu:
 
-- **Air Input**, an **Air Height** slider (15–50% of the board, default 33%),
-  **Air Tile Outlines**, and **Simple Air Input**, which collapses the six air
-  rows into one full-height tile
-- **Release Delay** (0–250 ms, default 40 ms) — useful if a finger sitting on a
-  tile edge keeps flickering between zones
-- **Global tile sensitivity** (0–100%), plus **Set Tiles Individually** when one
-  or two cells need their own value
+- **Air Input**, **Air Height** (15–50% of the board, default 33%), **Air Tile
+  Outlines** and **Simple Air Input** (one full-height tile)
+- **Release Delay** (0–250 ms, default 40 ms)
+- **Global tile sensitivity** (0–100%) and **Set Tiles Individually**
 
-Packets only go out when something actually changes, and zones are released when
-the app goes into the background, so you don't come back to a stuck input.
+Packets only go out when something changes.
 
 ## Building it
 
@@ -53,36 +47,28 @@ iOS 18) and hit build, or use the script:
 ./scripts/build-unsigned-ipa.sh 1.1.2    # explicit version
 ```
 
-[INSTALL.md](INSTALL.md) has the full walkthrough, including the GitHub Actions
-route and sideloading with iLoader. The *What changed in this build* section at
-the bottom of that file is the version history.
+[INSTALL.md](INSTALL.md) covers the GitHub Actions route, sideloading with
+iLoader and the version history.
 
 ## Checks you can run on Linux
 
-`swiftc` on its own is enough to exercise the input engine and typecheck the
-views:
+`swiftc` alone is enough for the engine tests and the view typecheck:
 
 ```bash
 SWIFTC=/path/to/swiftc ./Tests/run-engine-tests.sh
 ./Tests/run-view-typecheck.sh
 ```
 
-The view typecheck exists because a bad `Slider` overload once shipped in 1.1.1
-and only failed on the macOS runner.
-
 ## Slider LEDs on Linux
 
-The real slider colours come from the game as `cLED` frames. segatools sends
-those to `\\.\pipe\chuni_led`, which on Linux needs the Outflow bridge inside the
-Wine prefix. A serial setup is easier, since a Wine COM port is just a symlink to
-a Unix device. `scripts/led-bridge.sh` points `COM5` at a PTY and forwards it to
-backflow:
+Slider colours come from the game as `cLED` frames. On Linux the simplest route
+is a serial bridge: `scripts/led-bridge.sh` connects `COM5` to a PTY and forwards
+it to backflow.
 
 ```bash
 ./scripts/led-bridge.sh -d     # start, then launch the game
 ./scripts/led-bridge.sh -k     # stop
 ```
 
-It links `COM5` in both `~/.wine` and the game prefix so the game's own
-`dosdevices` points at the PTY too. [INSTALL.md](INSTALL.md#slider-leds-on-linux)
-has the matching `segatools.ini` settings and the `dosdevices` caveat.
+[INSTALL.md](INSTALL.md#slider-leds-on-linux) has the `segatools.ini` settings
+and the Wine `dosdevices` caveat.
