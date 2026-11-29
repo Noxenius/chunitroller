@@ -1,16 +1,16 @@
 # Chunitroller
 
-The iPad side of a CHUNITHM controller. Your screen becomes the 32-cell slider
-board plus six air rows, and the input goes to the PC over TCP.
+The iPad side of a CHUNITHM air-note controller. Your screen becomes the
+32-cell slider board plus six air rows, and the game sees the input over TCP.
 
-> **Fair warning:** this was vibe-coded. I built most of it by prompting an AI
-> assistant and then poking at it until it worked. It's a hobby project, so
-> expect a rough edge or two — but it plays.
+> **Heads up:** this was vibe-coded. I wrote most of it by prompting an AI
+> assistant and then tweaking it until it worked. It's a hobby project, so
+> expect the odd rough edge — but it plays.
 
 This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
 with per-tile sensitivity, a release delay, a movable air height and a simplified
-single-row air mode. For the webcam version, see
-[aircam](https://github.com/Noxenius/aircam).
+single-row air mode. Its companion is [aircam](https://github.com/Noxenius/aircam):
+the same six air rows, played with a webcam instead of an iPad.
 
 ## What it talks to
 
@@ -23,7 +23,8 @@ The wire protocol is unchanged, so nothing on the PC side needs updating:
 - parses `cLED` frames coming back for the slider lights
 
 That's the same language backflow's `input.brokenithm` backend, slidershim,
-Brokenithm-Evolved and the original Brokenithm server already speak.
+Brokenithm-Evolved and the original Brokenithm server already speak. The air
+rows are the same six aircam plays, just sent as bytes instead of held keys.
 
 ## The bits you can tweak
 
@@ -50,9 +51,10 @@ iOS 18) and hit build, or use the script:
 [INSTALL.md](INSTALL.md) covers the GitHub Actions route, sideloading with
 iLoader and the version history.
 
-## Checks you can run on Linux
+## Development
 
-`swiftc` alone is enough for the engine tests and the view typecheck:
+The Swift code lives in `brokenithm-swiftui/`. `swiftc` alone is enough for the
+engine tests and the view typecheck:
 
 ```bash
 SWIFTC=/path/to/swiftc ./Tests/run-engine-tests.sh
