@@ -1,21 +1,18 @@
 # Chunitroller
-Chunihm-controller, you get it
+Chunihm-controller, you get it..
 
-The iPad side of a CHUNITHM air-note controller. Your screen becomes the
+The ground slider(with air note suppor) part of a CHUNITHM controller. Your screen becomes the
 32-cell slider board plus six air rows, and the game sees the input over TCP.
 
-> **Heads up:** this was vibe-coded. I wrote most of it by prompting an AI
+> **Just to know:** this was vibe-coded. I wrote most of it by prompting an AI
 > assistant and then tweaking it until it worked. It's a hobby project, so
 > expect the odd rough edge — but it works.
 
-This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
-with per-tile sensitivity, a release delay, a movable air height and a simplified
-single-row air mode. Its companion is [aircam](https://github.com/Noxenius/aircam):
-the same six air rows, captured with a webcam instead of an iPad.
+This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI) which was also vibe-coded. I mainly started making this for the touch settings like release delay and tile sensitivity because the original lacked them.
+
+You can pair tit with [aircam](https://github.com/Noxenius/aircam): air notes will be captured by a webcam that will track your hand's height to further imitate the real thing.
 
 ## What it interacts with
-
-The wire protocol is unchanged, so nothing on the PC side needs updating:
 
 - listens on TCP **24864** and advertises `_brokenithm._tcp.`
 - sends `WEL` on connect
@@ -27,14 +24,13 @@ That's the same language backflow's `input.brokenithm` backend, slidershim,
 Brokenithm-Evolved and the original Brokenithm server already speak. The air
 rows are the same six aircam plays, just sent as bytes instead of held keys.
 
-## The bits you can tweak
+## The settings
 
-There's a **Touch Settings** sheet in the top-right menu:
+There's a new **Touch Settings** button in the top-right menu:
 
-- **Air Input**, **Air Height** (15–50% of the board, default 33%), **Air Tile
-  Outlines** and **Simple Air Input** (one full-height tile)
+- **Air Input**, **Air Height** (15–50% of the board, default 33%) and **Simple Air Input** (one full-height tile)
 - **Release Delay** (0–250 ms, default 40 ms)
-- **Global tile sensitivity** (0–100%) and **Set Tiles Individually**
+- **Global tile sensitivity** (0–100%) and you can also **Set Tiles Individually**
 
 Packets only go out when something changes.
 
