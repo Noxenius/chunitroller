@@ -1,18 +1,19 @@
 # Chunitroller
+Chunihm-controller, you get it
 
 The iPad side of a CHUNITHM air-note controller. Your screen becomes the
 32-cell slider board plus six air rows, and the game sees the input over TCP.
 
 > **Heads up:** this was vibe-coded. I wrote most of it by prompting an AI
 > assistant and then tweaking it until it worked. It's a hobby project, so
-> expect the odd rough edge — but it plays.
+> expect the odd rough edge — but it works.
 
 This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI)
 with per-tile sensitivity, a release delay, a movable air height and a simplified
 single-row air mode. Its companion is [aircam](https://github.com/Noxenius/aircam):
-the same six air rows, played with a webcam instead of an iPad.
+the same six air rows, captured with a webcam instead of an iPad.
 
-## What it talks to
+## What it interacts with
 
 The wire protocol is unchanged, so nothing on the PC side needs updating:
 
