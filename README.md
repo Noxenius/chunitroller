@@ -1,7 +1,7 @@
 # Chunitroller
 Chunihm-controller, you get it..
 
-The ground slider(with air note suppor) part of a CHUNITHM controller. Your screen becomes the
+The ground slider (with air note support) part of a CHUNITHM controller. Your screen becomes the
 32-cell slider board plus six air rows, and the game sees the input over TCP.
 
 > **Just to know:** this was vibe-coded. I wrote most of it by prompting an AI
@@ -10,7 +10,7 @@ The ground slider(with air note suppor) part of a CHUNITHM controller. Your scre
 
 This is a fork of [OWCramer's Brokenithm-SwiftUI](https://github.com/OWCramer/Brokenithm-SwiftUI) which was also vibe-coded. I mainly started making this for the touch settings like release delay and tile sensitivity because the original lacked them.
 
-You can pair tit with [aircam](https://github.com/Noxenius/aircam): air notes will be captured by a webcam that will track your hand's height to further imitate the real thing.
+You can pair it with [aircam](https://github.com/Noxenius/aircam): air notes will be captured by a webcam that will track your hand's height to further imitate the real thing.
 
 ## What it interacts with
 
